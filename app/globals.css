@@ -1,0 +1,4 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+body{@apply bg-cream text-ink font-body}
+.btn{@apply bg-leaf text-cream px-5 py-2.5 font-semibold disabled:opacity-50 hover:bg-ink transition-colors}
+.inp{@apply w-full border-2 border-ink bg-cream px-3 py-2 focus:outline-none focus:border-chili}
