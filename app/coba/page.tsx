@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 const TABS=["Foto makanan","Rencana makan","Tanya ahli gizi","Jurnal"];
 const dev=()=>{let d=localStorage.getItem("gw_dev");if(!d){d=crypto.randomUUID();localStorage.setItem("gw_dev",d)}return d};
 async function call(body:any){const r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,device:dev()})});const j=await r.json();if(!r.ok)throw new Error(j.error||"Gagal");return j}
-const shrink=(f:File):Promise<string>=>new Promise(res=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1024/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d")!.drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8).split(",")[1])};i.src=URL.createObjectURL(f)});
+const shrink=(f:File):Promise<string>=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1024/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d")!.drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8).split(",")[1])};i.onerror=()=>rej(new Error("Format foto tidak didukung, coba JPG atau PNG"));i.src=URL.createObjectURL(f)});
 const Err=({e}:{e:string})=>e?<p className="mt-3 border-2 border-chili text-chili p-2 text-sm">{e}</p>:null;
 function Photo(){const[img,setImg]=useState("");const[r,setR]=useState<any>(null);const[l,setL]=useState(false);const[e,setE]=useState("");
  const go=async()=>{setL(true);setE("");try{setR(await call({mode:"photo",image:img,mime:"image/jpeg"}))}catch(x:any){setE(x.message)}setL(false)};
- return<div><input type="file" accept="image/*" className="inp" onChange={async x=>{const f=x.target.files?.[0];if(f){setImg(await shrink(f));setR(null)}}}/>
+ return<div><input type="file" accept="image/*" className="inp" onChange={async x=>{const f=x.target.files?.[0];if(f){try{setImg(await shrink(f));setR(null);setE("")}catch(z:any){setE(z.message)}}}}/>
  {img&&<img src={`data:image/jpeg;base64,${img}`} className="mt-3 max-h-64 border-2 border-ink" alt="Foto makanan"/>}
  <button className="btn mt-3" disabled={!img||l} onClick={go}>{l?"Menganalisis...":"Analisis"}</button><Err e={e}/>
  {r&&<div className="mt-6"><div className="flex items-end gap-4 border-b-2 border-ink pb-3"><span className="font-head text-5xl font-bold">{r.total_kalori}</span><span>kkal total, skor gizi <b>{r.skor}/10</b></span></div>
